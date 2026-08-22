@@ -8,3 +8,4 @@ dist-ssr
 .DS_Store
 *.log
 .oxlintrc.json.bak
+supabase/.temp
