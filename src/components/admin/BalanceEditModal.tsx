@@ -57,8 +57,8 @@ export function BalanceEditModal({
     <Modal open={open} onClose={onClose} title="Adjust balance" description={`${account.account_name} · ${account.iban}`}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">
-          Current: <span className="font-semibold text-slate-700">{formatCurrency(account.balance, account.currency)}</span> balance /{" "}
-          <span className="font-semibold text-slate-700">{formatCurrency(account.available_balance, account.currency)}</span> available
+          Current: <span className="font-semibold text-slate-700">{formatCurrency(account.balance)}</span> balance /{" "}
+          <span className="font-semibold text-slate-700">{formatCurrency(account.available_balance)}</span> available
         </div>
         <Input label="New balance (USD)" type="number" step="0.01" required value={balance} onChange={(e) => setBalance(e.target.value)} />
         <Input

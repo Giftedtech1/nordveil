@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, Landmark, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Landmark, Pencil, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { adminNav } from "@/components/layout/navConfig";
 import { useAdminUsers } from "@/hooks/useAdminUsers";
@@ -15,9 +15,10 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { AccountCard } from "@/components/dashboard/AccountCard";
 import { UserFormModal } from "@/components/admin/UserFormModal";
 import { BalanceEditModal } from "@/components/admin/BalanceEditModal";
+import { WithdrawalMessageModal } from "@/components/admin/WithdrawalMessageModal";
 import { TransactionFormModal } from "@/components/admin/TransactionFormModal";
 import { transactionMeta } from "@/components/dashboard/transactionMeta";
-import { formatCurrency, formatDate, formatDateTime, formatSignedCurrency, initials, cn } from "@/lib/utils";
+import { formatCurrency, formatDate, formatDateTime, formatSignedCurrency, getWithdrawalErrorMessage, initials, cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { logAudit } from "@/lib/audit";
 import { useAuth } from "@/contexts/AuthContext";
@@ -33,6 +34,7 @@ export function AdminUserDetailPage() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [balanceOpen, setBalanceOpen] = useState(false);
+  const [withdrawalOpen, setWithdrawalOpen] = useState(false);
   const [txModal, setTxModal] = useState<{ open: boolean; transaction: DemoTransaction | null }>({
     open: false,
     transaction: null,
@@ -132,10 +134,22 @@ export function AdminUserDetailPage() {
             {account ? (
               <>
                 <AccountCard account={account} />
-                <div className="flex justify-end">
-                  <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setBalanceOpen(true)}>
-                    <Landmark className="size-4" /> Adjust balance
-                  </Button>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-600 sm:flex-1">
+                    <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                    <div className="min-w-0">
+                      <span className="font-semibold text-slate-800">Withdrawal pop-up: </span>
+                      <span>{getWithdrawalErrorMessage(account) ?? "Disabled (withdrawals allowed)"}</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setWithdrawalOpen(true)}>
+                      <ShieldAlert className="size-4" /> Edit withdrawal message
+                    </Button>
+                    <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setBalanceOpen(true)}>
+                      <Landmark className="size-4" /> Adjust balance
+                    </Button>
+                  </div>
                 </div>
               </>
             ) : (
@@ -158,9 +172,9 @@ export function AdminUserDetailPage() {
                 return (
                   <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-4 py-3 text-sm">
                     <div className="flex items-center gap-2 text-slate-600">
-                      <span className="font-medium text-slate-800">{formatCurrency(prev?.balance ?? 0, account.currency)}</span>
+                      <span className="font-medium text-slate-800">{formatCurrency(prev?.balance ?? 0)}</span>
                       <span>→</span>
-                      <span className="font-semibold text-navy-900">{formatCurrency(next?.balance ?? 0, account.currency)}</span>
+                      <span className="font-semibold text-navy-900">{formatCurrency(next?.balance ?? 0)}</span>
                     </div>
                     <div className="text-xs text-slate-400">
                       {log.admin_name ?? "Admin"} · {formatDateTime(log.created_at)}
@@ -202,7 +216,7 @@ export function AdminUserDetailPage() {
                           </div>
                           <div className="flex shrink-0 flex-col items-end gap-1">
                             <span className={cn("text-sm font-semibold tabular-nums", tx.amount >= 0 ? "text-accent-700" : "text-slate-800")}>
-                              {formatSignedCurrency(tx.amount, account.currency)}
+                              {formatSignedCurrency(tx.amount)}
                             </span>
                             <StatusBadge status={tx.status} />
                           </div>
@@ -247,7 +261,7 @@ export function AdminUserDetailPage() {
                               <StatusBadge status={tx.status} />
                             </td>
                             <td className={cn("py-3 pr-4 text-right font-semibold tabular-nums", tx.amount >= 0 ? "text-accent-700" : "text-slate-800")}>
-                              {formatSignedCurrency(tx.amount, account.currency)}
+                              {formatSignedCurrency(tx.amount)}
                             </td>
                             <td className="py-3 pl-4">
                               <div className="flex items-center justify-end gap-1">
@@ -283,6 +297,7 @@ export function AdminUserDetailPage() {
       {account && (
         <>
           <BalanceEditModal open={balanceOpen} onClose={() => setBalanceOpen(false)} account={account} onSuccess={refreshAll} />
+          <WithdrawalMessageModal open={withdrawalOpen} onClose={() => setWithdrawalOpen(false)} account={account} onSuccess={refreshAll} />
           <TransactionFormModal
             open={txModal.open}
             onClose={() => setTxModal({ open: false, transaction: null })}

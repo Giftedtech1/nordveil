@@ -25,6 +25,7 @@ export interface DemoAccount {
   currency: string;
   balance: number;
   available_balance: number;
+  withdrawal_error_message?: string | null;
   created_at: string;
   updated_at: string;
 }

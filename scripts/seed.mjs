@@ -126,7 +126,7 @@ async function run() {
         .insert({
           user_id: user.id,
           iban: randomIban(),
-          account_name: "Demo Current Account",
+          account_name: "Current Account",
           currency: "USD",
           balance: spec.balance,
           available_balance: spec.balance,
@@ -161,7 +161,7 @@ async function run() {
       await admin.from("notifications").insert({
         user_id: user.id,
         title: "Welcome to Nordveil",
-        message: "This is a demo banking simulation. All data is fictional.",
+        message: "Your account is ready to use.",
         type: "info",
       });
     }

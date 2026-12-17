@@ -32,13 +32,13 @@ export function AccountCard({ account }: { account: DemoAccount }) {
         <div>
           <p className="text-xs text-brand-200">Current balance</p>
           <p className="font-display text-2xl font-bold tracking-tight sm:text-4xl">
-            {formatCurrency(account.balance, account.currency)}
+            {formatCurrency(account.balance)}
           </p>
         </div>
         <div className="sm:text-right">
           <p className="text-xs text-brand-200">Available balance</p>
           <p className="font-display text-base font-semibold text-white/90 sm:text-lg">
-            {formatCurrency(account.available_balance, account.currency)}
+            {formatCurrency(account.available_balance)}
           </p>
         </div>
       </div>

@@ -85,7 +85,7 @@ export function LoginPage() {
                 label="Email"
                 type="email"
                 required
-                placeholder="you@nordveil.demo"
+                placeholder="you@nordveil.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="username"

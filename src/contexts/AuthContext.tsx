@@ -50,8 +50,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function signIn(email: string, password: string) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error?.message ?? null };
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (!error) return { error: null };
+      if (/failed to fetch|networkerror|load failed/i.test(error.message)) {
+        return {
+          error:
+            "Unable to reach the authentication server. Check your connection, verify VITE_SUPABASE_URL, and ensure your Supabase project is active (not paused).",
+        };
+      }
+      return { error: error.message };
+    } catch {
+      return {
+        error:
+          "Unable to reach the authentication server. Check your connection, verify VITE_SUPABASE_URL, and ensure your Supabase project is active (not paused).",
+      };
+    }
   }
 
   async function signOut() {

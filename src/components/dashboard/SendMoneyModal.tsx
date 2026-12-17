@@ -58,7 +58,7 @@ export function SendMoneyModal({
       return;
     }
 
-    toast.success(`Transfer of ${formatCurrency(value, account.currency)} sent.`);
+    toast.success(`Transfer of ${formatCurrency(value)} sent.`);
     reset();
     onSuccess();
     onClose();

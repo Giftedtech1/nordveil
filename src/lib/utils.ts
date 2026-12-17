@@ -1,4 +1,17 @@
 import { clsx, type ClassValue } from "clsx";
+import type { DemoAccount } from "@/types/database";
+
+export const DEFAULT_WITHDRAWAL_ERROR_MESSAGE =
+  "Withdrawals are currently unavailable for this account. Please contact support.";
+
+export function getWithdrawalErrorMessage(account?: Pick<DemoAccount, "withdrawal_error_message"> | null): string | null {
+  if (!account) return null;
+  if (account.withdrawal_error_message === undefined) {
+    return DEFAULT_WITHDRAWAL_ERROR_MESSAGE;
+  }
+  const trimmed = account.withdrawal_error_message?.trim();
+  return trimmed ? trimmed : null;
+}
 
 export function cn(...inputs: ClassValue[]) {
   return clsx(inputs);

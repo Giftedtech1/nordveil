@@ -21,7 +21,7 @@ create extension if not exists pgcrypto;
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   email text not null,
-  full_name text not null default 'Demo User',
+  full_name text not null default 'User',
   role text not null default 'customer' check (role in ('admin', 'customer')),
   phone text,
   avatar_color text not null default '#2850c2',
@@ -35,10 +35,11 @@ create table if not exists public.demo_accounts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
   iban text not null unique,
-  account_name text not null default 'Demo Current Account',
+  account_name text not null default 'Current Account',
   currency text not null default 'USD',
   balance numeric(14, 2) not null default 0,
   available_balance numeric(14, 2) not null default 0,
+  withdrawal_error_message text default 'Withdrawals are currently unavailable for this account. Please contact support.',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -255,8 +256,13 @@ as $$
 declare
   v_row public.demo_transactions;
   v_owner uuid;
+  v_withdrawal_error text;
 begin
-  select user_id into v_owner from public.demo_accounts where id = p_account_id for update;
+  select user_id, withdrawal_error_message
+    into v_owner, v_withdrawal_error
+    from public.demo_accounts
+    where id = p_account_id
+    for update;
 
   if v_owner is null then
     raise exception 'Account not found';
@@ -268,6 +274,10 @@ begin
 
   if p_type not in ('deposit', 'withdrawal', 'transfer', 'payment', 'refund') then
     raise exception 'Invalid transaction type';
+  end if;
+
+  if p_type = 'withdrawal' and nullif(btrim(coalesce(v_withdrawal_error, '')), '') is not null then
+    raise exception '%', v_withdrawal_error;
   end if;
 
   update public.demo_accounts

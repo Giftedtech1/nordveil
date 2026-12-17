@@ -75,8 +75,8 @@ export function DashboardPage() {
         {account && <AccountCard account={account} />}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard icon={TrendingUp} label="Income this month" value={formatCurrency(income, account?.currency)} tone="green" />
-          <StatCard icon={TrendingDown} label="Expenses this month" value={formatCurrency(expense, account?.currency)} tone="red" />
+          <StatCard icon={TrendingUp} label="Income this month" value={formatCurrency(income)} tone="green" />
+          <StatCard icon={TrendingDown} label="Expenses this month" value={formatCurrency(expense)} tone="red" />
           <StatCard icon={Receipt} label="Transactions" value={String(transactions.length)} tone="blue" hint="all time" />
         </div>
 
@@ -89,7 +89,7 @@ export function DashboardPage() {
                   <LineSkeleton className="h-56" />
                 </div>
               ) : (
-                <SpendingChart transactions={transactions} currency={account?.currency} />
+                <SpendingChart transactions={transactions} />
               )}
             </CardBody>
           </Card>
@@ -117,7 +117,7 @@ export function DashboardPage() {
               {!loading && (
                 <div className="divide-y divide-slate-100">
                   {transactions.slice(0, 6).map((tx) => (
-                    <TransactionRow key={tx.id} tx={tx} currency={account?.currency} />
+                    <TransactionRow key={tx.id} tx={tx} />
                   ))}
                 </div>
               )}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, UserPlus, Landmark, Pencil, ChevronRight, Users as UsersIcon } from "lucide-react";
+import { Search, UserPlus, Landmark, Pencil, ChevronRight, ShieldAlert, Users as UsersIcon } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { adminNav } from "@/components/layout/navConfig";
 import { useAdminUsers } from "@/hooks/useAdminUsers";
@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { LineSkeleton } from "@/components/ui/Spinner";
 import { UserFormModal } from "@/components/admin/UserFormModal";
 import { BalanceEditModal } from "@/components/admin/BalanceEditModal";
+import { WithdrawalMessageModal } from "@/components/admin/WithdrawalMessageModal";
 import { formatCurrency, initials, maskIban } from "@/lib/utils";
 import type { Profile, Role, UserWithAccount } from "@/types/database";
 
@@ -23,6 +24,7 @@ export function AdminUsersPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editUser, setEditUser] = useState<Profile | null>(null);
   const [balanceUser, setBalanceUser] = useState<UserWithAccount | null>(null);
+  const [withdrawalUser, setWithdrawalUser] = useState<UserWithAccount | null>(null);
 
   const filtered = useMemo(() => {
     return users.filter((u) => {
@@ -101,18 +103,26 @@ export function AdminUsersPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                         <span className="font-mono">{account ? maskIban(account.iban) : "No account"}</span>
                         <span className="text-sm font-semibold tabular-nums text-slate-800">
-                          {account ? formatCurrency(account.balance, account.currency) : "—"}
+                          {account ? formatCurrency(account.balance) : "—"}
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-end gap-1 border-t border-slate-100 pt-2">
+                      <div className="flex flex-wrap items-center justify-end gap-1 border-t border-slate-100 pt-2">
                         {account && (
-                          <button
-                            onClick={() => setBalanceUser(u)}
-                            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-brand-600"
-                          >
-                            <Landmark className="size-3.5" /> Balance
-                          </button>
+                          <>
+                            <button
+                              onClick={() => setBalanceUser(u)}
+                              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-brand-600"
+                            >
+                              <Landmark className="size-3.5" /> Balance
+                            </button>
+                            <button
+                              onClick={() => setWithdrawalUser(u)}
+                              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-amber-600"
+                            >
+                              <ShieldAlert className="size-3.5" /> Withdrawal msg
+                            </button>
+                          </>
                         )}
                         <button
                           onClick={() => setEditUser(u)}
@@ -169,18 +179,27 @@ export function AdminUsersPage() {
                             {account ? maskIban(account.iban) : "—"}
                           </td>
                           <td className="px-5 py-3.5 font-medium text-slate-700">
-                            {account ? formatCurrency(account.balance, account.currency) : "—"}
+                            {account ? formatCurrency(account.balance) : "—"}
                           </td>
                           <td className="px-5 py-3.5">
                             <div className="flex items-center justify-end gap-1">
                               {account && (
-                                <button
-                                  onClick={() => setBalanceUser(u)}
-                                  className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-brand-600"
-                                  title="Adjust balance"
-                                >
-                                  <Landmark className="size-4" />
-                                </button>
+                                <>
+                                  <button
+                                    onClick={() => setBalanceUser(u)}
+                                    className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-brand-600"
+                                    title="Adjust balance"
+                                  >
+                                    <Landmark className="size-4" />
+                                  </button>
+                                  <button
+                                    onClick={() => setWithdrawalUser(u)}
+                                    className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-amber-600"
+                                    title="Withdrawal error message"
+                                  >
+                                    <ShieldAlert className="size-4" />
+                                  </button>
+                                </>
                               )}
                               <button
                                 onClick={() => setEditUser(u)}
@@ -215,6 +234,12 @@ export function AdminUsersPage() {
         open={Boolean(balanceUser)}
         onClose={() => setBalanceUser(null)}
         account={balanceUser?.demo_accounts?.[0] ?? null}
+        onSuccess={refresh}
+      />
+      <WithdrawalMessageModal
+        open={Boolean(withdrawalUser)}
+        onClose={() => setWithdrawalUser(null)}
+        account={withdrawalUser?.demo_accounts?.[0] ?? null}
         onSuccess={refresh}
       />
     </AppShell>

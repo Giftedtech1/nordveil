@@ -91,7 +91,7 @@ export function TransactionsPage() {
             {!loading && filtered.length > 0 && (
               <div className="divide-y divide-slate-100">
                 {filtered.map((tx) => (
-                  <TransactionRow key={tx.id} tx={tx} currency={account?.currency} />
+                  <TransactionRow key={tx.id} tx={tx} />
                 ))}
               </div>
             )}
