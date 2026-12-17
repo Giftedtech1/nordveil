@@ -120,7 +120,7 @@ export function AdminUsersPage() {
                               onClick={() => setWithdrawalUser(u)}
                               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-amber-600"
                             >
-                              <ShieldAlert className="size-3.5" /> Withdrawal msg
+                              <ShieldAlert className="size-3.5" /> Restrictions
                             </button>
                           </>
                         )}
@@ -195,7 +195,7 @@ export function AdminUsersPage() {
                                   <button
                                     onClick={() => setWithdrawalUser(u)}
                                     className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-amber-600"
-                                    title="Withdrawal error message"
+                                    title="Withdrawal & transfer restrictions"
                                   >
                                     <ShieldAlert className="size-4" />
                                   </button>

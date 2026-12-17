@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
-import { Plus, ShieldAlert } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Input";
+import { TransactionBlockedModal } from "@/components/dashboard/TransactionBlockedModal";
 import { supabase } from "@/lib/supabase";
-import { getWithdrawalErrorMessage } from "@/lib/utils";
+import { getTransferErrorMessage, getWithdrawalErrorMessage } from "@/lib/utils";
 import type { DemoAccount, TransactionType } from "@/types/database";
 
 const TYPE_OPTIONS: { value: TransactionType; label: string; direction: "in" | "out" }[] = [
@@ -33,7 +34,7 @@ export function AddTransactionModal({
   const [category, setCategory] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [withdrawalPopupError, setWithdrawalPopupError] = useState<string | null>(null);
+  const [blockedPopup, setBlockedPopup] = useState<{ title: string; message: string } | null>(null);
 
   function reset() {
     setType("payment");
@@ -41,7 +42,7 @@ export function AddTransactionModal({
     setDescription("");
     setCategory("");
     setError(null);
-    setWithdrawalPopupError(null);
+    setBlockedPopup(null);
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -54,7 +55,16 @@ export function AddTransactionModal({
       const blockedMessage = getWithdrawalErrorMessage(account);
       if (blockedMessage) {
         setError(null);
-        setWithdrawalPopupError(blockedMessage);
+        setBlockedPopup({ title: "Withdrawal failed", message: blockedMessage });
+        return;
+      }
+    }
+
+    if (type === "transfer") {
+      const blockedMessage = getTransferErrorMessage(account);
+      if (blockedMessage) {
+        setError(null);
+        setBlockedPopup({ title: "Transfer failed", message: blockedMessage });
         return;
       }
     }
@@ -79,8 +89,11 @@ export function AddTransactionModal({
     setSubmitting(false);
 
     if (rpcError) {
-      if (type === "withdrawal") {
-        setWithdrawalPopupError(rpcError.message);
+      if (type === "withdrawal" || type === "transfer") {
+        setBlockedPopup({
+          title: type === "withdrawal" ? "Withdrawal failed" : "Transfer failed",
+          message: rpcError.message,
+        });
         return;
       }
       setError(rpcError.message);
@@ -93,46 +106,18 @@ export function AddTransactionModal({
     onClose();
   }
 
-  if (withdrawalPopupError) {
+  if (blockedPopup) {
     return (
-      <Modal
+      <TransactionBlockedModal
         open={open}
+        title={blockedPopup.title}
+        message={blockedPopup.message}
+        onBack={() => setBlockedPopup(null)}
         onClose={() => {
           reset();
           onClose();
         }}
-        title=""
-        size="sm"
-      >
-        <div className="flex flex-col items-center text-center">
-          <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-            <ShieldAlert className="size-6" />
-          </div>
-          <h3 className="font-display text-lg font-semibold text-slate-900">Withdrawal failed</h3>
-          <p className="mt-2 whitespace-pre-line text-sm text-slate-600">{withdrawalPopupError}</p>
-        </div>
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center sm:gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full sm:w-auto"
-            onClick={() => setWithdrawalPopupError(null)}
-          >
-            Back
-          </Button>
-          <Button
-            type="button"
-            variant="danger"
-            className="w-full sm:w-auto"
-            onClick={() => {
-              reset();
-              onClose();
-            }}
-          >
-            Close
-          </Button>
-        </div>
-      </Modal>
+      />
     );
   }
 

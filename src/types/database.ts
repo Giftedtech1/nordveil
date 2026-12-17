@@ -26,6 +26,7 @@ export interface DemoAccount {
   balance: number;
   available_balance: number;
   withdrawal_error_message?: string | null;
+  block_transfers?: boolean;
   created_at: string;
   updated_at: string;
 }

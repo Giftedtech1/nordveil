@@ -40,6 +40,7 @@ create table if not exists public.demo_accounts (
   balance numeric(14, 2) not null default 0,
   available_balance numeric(14, 2) not null default 0,
   withdrawal_error_message text default 'Withdrawals are currently unavailable for this account. Please contact support.',
+  block_transfers boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -257,9 +258,10 @@ declare
   v_row public.demo_transactions;
   v_owner uuid;
   v_withdrawal_error text;
+  v_block_transfers boolean;
 begin
-  select user_id, withdrawal_error_message
-    into v_owner, v_withdrawal_error
+  select user_id, withdrawal_error_message, block_transfers
+    into v_owner, v_withdrawal_error, v_block_transfers
     from public.demo_accounts
     where id = p_account_id
     for update;
@@ -278,6 +280,13 @@ begin
 
   if p_type = 'withdrawal' and nullif(btrim(coalesce(v_withdrawal_error, '')), '') is not null then
     raise exception '%', v_withdrawal_error;
+  end if;
+
+  if p_type = 'transfer' and coalesce(v_block_transfers, false) then
+    raise exception '%', coalesce(
+      nullif(btrim(coalesce(v_withdrawal_error, '')), ''),
+      'Transfers are currently unavailable for this account. Please contact support.'
+    );
   end if;
 
   update public.demo_accounts

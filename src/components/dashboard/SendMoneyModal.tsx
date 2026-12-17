@@ -4,8 +4,9 @@ import { Send } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Input";
+import { TransactionBlockedModal } from "@/components/dashboard/TransactionBlockedModal";
 import { supabase } from "@/lib/supabase";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getTransferErrorMessage } from "@/lib/utils";
 import type { DemoAccount } from "@/types/database";
 
 export function SendMoneyModal({
@@ -25,6 +26,7 @@ export function SendMoneyModal({
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [transferPopupError, setTransferPopupError] = useState<string | null>(null);
 
   function reset() {
     setRecipient("");
@@ -32,6 +34,7 @@ export function SendMoneyModal({
     setAmount("");
     setNote("");
     setError(null);
+    setTransferPopupError(null);
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -39,6 +42,14 @@ export function SendMoneyModal({
     const value = Number(amount);
     if (!recipient.trim()) return setError("Enter a recipient name.");
     if (!value || value <= 0) return setError("Enter an amount greater than 0.");
+
+    const blockedMessage = getTransferErrorMessage(account);
+    if (blockedMessage) {
+      setError(null);
+      setTransferPopupError(blockedMessage);
+      return;
+    }
+
     if (value > account.available_balance) return setError("Amount exceeds your available balance.");
 
     setSubmitting(true);
@@ -54,7 +65,7 @@ export function SendMoneyModal({
     setSubmitting(false);
 
     if (rpcError) {
-      setError(rpcError.message);
+      setTransferPopupError(rpcError.message);
       return;
     }
 
@@ -62,6 +73,21 @@ export function SendMoneyModal({
     reset();
     onSuccess();
     onClose();
+  }
+
+  if (transferPopupError) {
+    return (
+      <TransactionBlockedModal
+        open={open}
+        title="Transfer failed"
+        message={transferPopupError}
+        onBack={() => setTransferPopupError(null)}
+        onClose={() => {
+          reset();
+          onClose();
+        }}
+      />
+    );
   }
 
   return (

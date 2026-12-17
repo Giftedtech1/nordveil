@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PageSpinner } from "@/components/ui/Spinner";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { AccountCard } from "@/components/dashboard/AccountCard";
+import { Switch } from "@/components/ui/Switch";
 import { UserFormModal } from "@/components/admin/UserFormModal";
 import { BalanceEditModal } from "@/components/admin/BalanceEditModal";
 import { WithdrawalMessageModal } from "@/components/admin/WithdrawalMessageModal";
@@ -35,6 +36,7 @@ export function AdminUserDetailPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [balanceOpen, setBalanceOpen] = useState(false);
   const [withdrawalOpen, setWithdrawalOpen] = useState(false);
+  const [togglingTransfers, setTogglingTransfers] = useState(false);
   const [txModal, setTxModal] = useState<{ open: boolean; transaction: DemoTransaction | null }>({
     open: false,
     transaction: null,
@@ -58,6 +60,34 @@ export function AdminUserDetailPage() {
   function refreshAll() {
     refreshUsers();
     refreshTx();
+  }
+
+  async function handleToggleTransfers() {
+    if (!account) return;
+    const next = !account.block_transfers;
+    setTogglingTransfers(true);
+    const { error } = await supabase
+      .from("demo_accounts")
+      .update({ block_transfers: next })
+      .eq("id", account.id);
+    setTogglingTransfers(false);
+
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+
+    await logAudit(adminProfile, {
+      action: "transfer_block_update",
+      target_table: "demo_accounts",
+      target_id: account.id,
+      target_label: account.account_name,
+      previous_value: { block_transfers: Boolean(account.block_transfers) },
+      new_value: { block_transfers: next },
+    });
+
+    toast.success(next ? "Transfers blocked for this account." : "Transfers enabled for this account.");
+    refreshUsers();
   }
 
   async function handleDelete() {
@@ -134,21 +164,37 @@ export function AdminUserDetailPage() {
             {account ? (
               <>
                 <AccountCard account={account} />
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-600 sm:flex-1">
-                    <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
-                    <div className="min-w-0">
-                      <span className="font-semibold text-slate-800">Withdrawal pop-up: </span>
-                      <span>{getWithdrawalErrorMessage(account) ?? "Disabled (withdrawals allowed)"}</span>
+                <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-medium text-slate-800">Block transfers</p>
+                      <p className="text-xs text-slate-500">
+                        Prevent this customer from sending money or creating transfers.
+                      </p>
                     </div>
+                    <Switch
+                      checked={Boolean(account.block_transfers)}
+                      disabled={togglingTransfers}
+                      onChange={handleToggleTransfers}
+                      label="Block transfers"
+                    />
                   </div>
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setWithdrawalOpen(true)}>
-                      <ShieldAlert className="size-4" /> Edit withdrawal message
-                    </Button>
-                    <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setBalanceOpen(true)}>
-                      <Landmark className="size-4" /> Adjust balance
-                    </Button>
+                  <div className="flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-2 text-xs text-slate-600">
+                      <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                      <div className="min-w-0">
+                        <span className="font-semibold text-slate-800">Withdrawal pop-up: </span>
+                        <span>{getWithdrawalErrorMessage(account) ?? "Disabled (withdrawals allowed)"}</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:shrink-0">
+                      <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setWithdrawalOpen(true)}>
+                        <ShieldAlert className="size-4" /> Edit restrictions
+                      </Button>
+                      <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setBalanceOpen(true)}>
+                        <Landmark className="size-4" /> Adjust balance
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </>

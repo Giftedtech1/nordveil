@@ -12,7 +12,8 @@ import { formatCurrency, formatDateTime } from "@/lib/utils";
 
 const ACTION_LABELS: Record<string, { label: string; tone: "green" | "blue" | "amber" | "red" | "slate" }> = {
   balance_update: { label: "Balance updated", tone: "green" },
-  withdrawal_message_update: { label: "Withdrawal message updated", tone: "amber" },
+  withdrawal_message_update: { label: "Restrictions updated", tone: "amber" },
+  transfer_block_update: { label: "Transfer block updated", tone: "amber" },
   transaction_create: { label: "Transaction created", tone: "blue" },
   transaction_update: { label: "Transaction updated", tone: "amber" },
   transaction_delete: { label: "Transaction deleted", tone: "red" },

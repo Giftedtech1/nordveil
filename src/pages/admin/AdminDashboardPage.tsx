@@ -16,7 +16,8 @@ import { transactionMeta } from "@/components/dashboard/transactionMeta";
 
 const ACTION_LABELS: Record<string, string> = {
   balance_update: "adjusted a balance",
-  withdrawal_message_update: "updated a withdrawal message",
+  withdrawal_message_update: "updated account restrictions",
+  transfer_block_update: "toggled transfer block",
   transaction_create: "created a transaction",
   transaction_update: "updated a transaction",
   transaction_delete: "deleted a transaction",

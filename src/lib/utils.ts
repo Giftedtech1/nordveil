@@ -4,6 +4,9 @@ import type { DemoAccount } from "@/types/database";
 export const DEFAULT_WITHDRAWAL_ERROR_MESSAGE =
   "Withdrawals are currently unavailable for this account. Please contact support.";
 
+export const DEFAULT_TRANSFER_ERROR_MESSAGE =
+  "Transfers are currently unavailable for this account. Please contact support.";
+
 export function getWithdrawalErrorMessage(account?: Pick<DemoAccount, "withdrawal_error_message"> | null): string | null {
   if (!account) return null;
   if (account.withdrawal_error_message === undefined) {
@@ -11,6 +14,14 @@ export function getWithdrawalErrorMessage(account?: Pick<DemoAccount, "withdrawa
   }
   const trimmed = account.withdrawal_error_message?.trim();
   return trimmed ? trimmed : null;
+}
+
+export function getTransferErrorMessage(
+  account?: Pick<DemoAccount, "block_transfers" | "withdrawal_error_message"> | null,
+): string | null {
+  if (!account?.block_transfers) return null;
+  const trimmed = account.withdrawal_error_message?.trim();
+  return trimmed ? trimmed : DEFAULT_TRANSFER_ERROR_MESSAGE;
 }
 
 export function cn(...inputs: ClassValue[]) {
