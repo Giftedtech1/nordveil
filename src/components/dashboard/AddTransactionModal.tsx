@@ -29,6 +29,8 @@ export function AddTransactionModal({
   onSuccess: () => void;
 }) {
   const [type, setType] = useState<TransactionType>("payment");
+  const [routingNumber, setRoutingNumber] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
@@ -38,6 +40,8 @@ export function AddTransactionModal({
 
   function reset() {
     setType("payment");
+    setRoutingNumber("");
+    setAccountNumber("");
     setAmount("");
     setDescription("");
     setCategory("");
@@ -49,6 +53,10 @@ export function AddTransactionModal({
     e.preventDefault();
     const value = Number(amount);
     if (!value || value <= 0) return setError("Enter an amount greater than 0.");
+    if (type === "transfer") {
+      if (!routingNumber.trim()) return setError("Enter a routing number.");
+      if (!accountNumber.trim()) return setError("Enter an account number.");
+    }
     if (!description.trim()) return setError("Add a short description.");
 
     if (type === "withdrawal") {
@@ -83,7 +91,7 @@ export function AddTransactionModal({
       p_type: type,
       p_amount: signedAmount,
       p_description: description.trim(),
-      p_counterparty: null,
+      p_counterparty: type === "transfer" ? `Routing ${routingNumber.trim()} · Acct ${accountNumber.trim()}` : null,
       p_category: category.trim() || null,
     });
     setSubmitting(false);
@@ -139,6 +147,26 @@ export function AddTransactionModal({
             </option>
           ))}
         </Select>
+        {type === "transfer" && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input
+              label="Routing number"
+              required
+              inputMode="numeric"
+              placeholder="021000021"
+              value={routingNumber}
+              onChange={(e) => setRoutingNumber(e.target.value)}
+            />
+            <Input
+              label="Account number"
+              required
+              inputMode="numeric"
+              placeholder="123456789012"
+              value={accountNumber}
+              onChange={(e) => setAccountNumber(e.target.value)}
+            />
+          </div>
+        )}
         <Input
           label="Amount (USD)"
           type="number"

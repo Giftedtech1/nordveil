@@ -21,7 +21,8 @@ export function SendMoneyModal({
   onSuccess: () => void;
 }) {
   const [recipient, setRecipient] = useState("");
-  const [iban, setIban] = useState("");
+  const [routingNumber, setRoutingNumber] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -30,7 +31,8 @@ export function SendMoneyModal({
 
   function reset() {
     setRecipient("");
-    setIban("");
+    setRoutingNumber("");
+    setAccountNumber("");
     setAmount("");
     setNote("");
     setError(null);
@@ -41,6 +43,8 @@ export function SendMoneyModal({
     e.preventDefault();
     const value = Number(amount);
     if (!recipient.trim()) return setError("Enter a recipient name.");
+    if (!routingNumber.trim()) return setError("Enter a routing number.");
+    if (!accountNumber.trim()) return setError("Enter an account number.");
     if (!value || value <= 0) return setError("Enter an amount greater than 0.");
 
     const blockedMessage = getTransferErrorMessage(account);
@@ -59,7 +63,7 @@ export function SendMoneyModal({
       p_type: "transfer",
       p_amount: -value,
       p_description: note.trim() || `Transfer to ${recipient.trim()}`,
-      p_counterparty: iban.trim() ? `${recipient.trim()} · ${iban.trim()}` : recipient.trim(),
+      p_counterparty: `${recipient.trim()} · Routing ${routingNumber.trim()} · Acct ${accountNumber.trim()}`,
       p_category: "transfer",
     });
     setSubmitting(false);
@@ -102,7 +106,24 @@ export function SendMoneyModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input label="Recipient name" required placeholder="e.g. J. Almeida" value={recipient} onChange={(e) => setRecipient(e.target.value)} />
-        <Input label="Recipient IBAN" placeholder="DE12 3456 7890 1234 5600" value={iban} onChange={(e) => setIban(e.target.value)} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            label="Routing number"
+            required
+            inputMode="numeric"
+            placeholder="021000021"
+            value={routingNumber}
+            onChange={(e) => setRoutingNumber(e.target.value)}
+          />
+          <Input
+            label="Account number"
+            required
+            inputMode="numeric"
+            placeholder="123456789012"
+            value={accountNumber}
+            onChange={(e) => setAccountNumber(e.target.value)}
+          />
+        </div>
         <Input
           label="Amount (USD)"
           type="number"
