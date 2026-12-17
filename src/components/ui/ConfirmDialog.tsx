@@ -36,11 +36,11 @@ export function ConfirmDialog({
         <h3 className="font-display text-lg font-semibold text-slate-900">{title}</h3>
         <p className="mt-2 text-sm text-slate-500">{description}</p>
       </div>
-      <div className="mt-6 flex justify-center gap-3">
-        <Button variant="outline" onClick={onCancel} disabled={loading}>
+      <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center sm:gap-3">
+        <Button variant="outline" className="w-full sm:w-auto" onClick={onCancel} disabled={loading}>
           Cancel
         </Button>
-        <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} loading={loading}>
+        <Button variant={danger ? "danger" : "primary"} className="w-full sm:w-auto" onClick={onConfirm} loading={loading}>
           {confirmLabel}
         </Button>
       </div>

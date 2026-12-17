@@ -127,6 +127,7 @@ async function run() {
           user_id: user.id,
           iban: randomIban(),
           account_name: "Demo Current Account",
+          currency: "USD",
           balance: spec.balance,
           available_balance: spec.balance,
         })

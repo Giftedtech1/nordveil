@@ -47,14 +47,14 @@ export function DashboardPage() {
   return (
     <AppShell navItems={customerNav} title={`Welcome, ${profile?.full_name?.split(" ")[0] ?? "there"}`}>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-500">Here's what's happening in your account.</p>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setAddOpen(true)} disabled={!account}>
-              <Plus className="size-4" /> Add transaction
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <Button variant="outline" className="w-full sm:w-auto" onClick={() => setAddOpen(true)} disabled={!account}>
+              <Plus className="size-4 shrink-0" /> Add transaction
             </Button>
-            <Button onClick={() => setSendOpen(true)} disabled={!account}>
-              <Send className="size-4" /> Send money
+            <Button className="w-full sm:w-auto" onClick={() => setSendOpen(true)} disabled={!account}>
+              <Send className="size-4 shrink-0" /> Send money
             </Button>
           </div>
         </div>

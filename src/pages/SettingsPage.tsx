@@ -65,7 +65,7 @@ export function SettingsPage() {
               <Input label="New password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
               <Input label="Confirm new password" type="password" required minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
               <div className="flex justify-end pt-1">
-                <Button type="submit" loading={saving}>
+                <Button type="submit" className="w-full sm:w-auto" loading={saving}>
                   <KeyRound className="size-4" /> Update password
                 </Button>
               </div>

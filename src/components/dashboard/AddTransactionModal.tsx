@@ -96,7 +96,7 @@ export function AddTransactionModal({
           ))}
         </Select>
         <Input
-          label="Amount (EUR)"
+          label="Amount (USD)"
           type="number"
           min="0.01"
           step="0.01"
@@ -110,11 +110,11 @@ export function AddTransactionModal({
 
         {error && <p className="text-sm font-medium text-red-600">{error}</p>}
 
-        <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
+          <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" variant="secondary" loading={submitting}>
+          <Button type="submit" variant="secondary" className="w-full sm:w-auto" loading={submitting}>
             <Plus className="size-4" /> Add transaction
           </Button>
         </div>

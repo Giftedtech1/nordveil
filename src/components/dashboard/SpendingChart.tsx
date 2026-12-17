@@ -20,7 +20,7 @@ function buildBuckets(transactions: DemoTransaction[], months = 6): MonthBucket[
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     buckets.push({
       key: `${d.getFullYear()}-${d.getMonth()}`,
-      label: d.toLocaleDateString("en-IE", { month: "short" }),
+      label: d.toLocaleDateString("en-US", { month: "short" }),
       income: 0,
       expense: 0,
     });
@@ -41,7 +41,7 @@ function buildBuckets(transactions: DemoTransaction[], months = 6): MonthBucket[
   return buckets;
 }
 
-function ChartTooltip({ active, payload, label }: any) {
+function ChartTooltip({ active, payload, label, currency = "USD" }: any) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs shadow-lg">
@@ -49,14 +49,14 @@ function ChartTooltip({ active, payload, label }: any) {
       {payload.map((p: any) => (
         <p key={p.dataKey} className="flex items-center gap-1.5" style={{ color: p.fill }}>
           <span className="inline-block size-2 rounded-full" style={{ backgroundColor: p.fill }} />
-          {p.dataKey === "income" ? "Income" : "Expenses"}: {formatCurrency(p.value)}
+          {p.dataKey === "income" ? "Income" : "Expenses"}: {formatCurrency(p.value, currency)}
         </p>
       ))}
     </div>
   );
 }
 
-export function SpendingChart({ transactions, currency = "EUR" }: { transactions: DemoTransaction[]; currency?: string }) {
+export function SpendingChart({ transactions, currency = "USD" }: { transactions: DemoTransaction[]; currency?: string }) {
   const data = useMemo(() => buildBuckets(transactions), [transactions]);
   const hasData = data.some((b) => b.income > 0 || b.expense > 0);
 
@@ -71,9 +71,9 @@ export function SpendingChart({ transactions, currency = "EUR" }: { transactions
   }
 
   return (
-    <div className="h-64 w-full">
+    <div className="h-56 w-full sm:h-64">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} barGap={4} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
+        <BarChart data={data} barGap={4} margin={{ top: 4, right: 4, left: -8, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke="#e2e8f0" />
           <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#94a3b8" }} />
           <YAxis
@@ -83,7 +83,7 @@ export function SpendingChart({ transactions, currency = "EUR" }: { transactions
             tickFormatter={(v) => formatCurrency(v, currency).replace(/[.,]00$/, "")}
             width={64}
           />
-          <Tooltip content={<ChartTooltip />} cursor={{ fill: "#f1f5f9" }} />
+          <Tooltip content={<ChartTooltip currency={currency} />} cursor={{ fill: "#f1f5f9" }} />
           <Bar dataKey="income" fill="#0fa571" radius={[6, 6, 0, 0]} maxBarSize={22} />
           <Bar dataKey="expense" fill="#1e3a6b" radius={[6, 6, 0, 0]} maxBarSize={22} />
         </BarChart>

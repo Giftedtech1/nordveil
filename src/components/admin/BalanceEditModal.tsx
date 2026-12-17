@@ -60,9 +60,9 @@ export function BalanceEditModal({
           Current: <span className="font-semibold text-slate-700">{formatCurrency(account.balance, account.currency)}</span> balance /{" "}
           <span className="font-semibold text-slate-700">{formatCurrency(account.available_balance, account.currency)}</span> available
         </div>
-        <Input label="New balance (EUR)" type="number" step="0.01" required value={balance} onChange={(e) => setBalance(e.target.value)} />
+        <Input label="New balance (USD)" type="number" step="0.01" required value={balance} onChange={(e) => setBalance(e.target.value)} />
         <Input
-          label="New available balance (EUR)"
+          label="New available balance (USD)"
           type="number"
           step="0.01"
           required
@@ -76,11 +76,11 @@ export function BalanceEditModal({
           This creates an audit log entry recording the previous balance, new balance, timestamp, and your admin account.
         </p>
 
-        <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
+          <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" loading={submitting}>
+          <Button type="submit" className="w-full sm:w-auto" loading={submitting}>
             <Landmark className="size-4" /> Update balance
           </Button>
         </div>

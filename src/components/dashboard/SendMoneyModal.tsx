@@ -5,6 +5,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Input";
 import { supabase } from "@/lib/supabase";
+import { formatCurrency } from "@/lib/utils";
 import type { DemoAccount } from "@/types/database";
 
 export function SendMoneyModal({
@@ -57,7 +58,7 @@ export function SendMoneyModal({
       return;
     }
 
-    toast.success(`Transfer of €${value.toFixed(2)} sent.`);
+    toast.success(`Transfer of ${formatCurrency(value, account.currency)} sent.`);
     reset();
     onSuccess();
     onClose();
@@ -77,7 +78,7 @@ export function SendMoneyModal({
         <Input label="Recipient name" required placeholder="e.g. J. Almeida" value={recipient} onChange={(e) => setRecipient(e.target.value)} />
         <Input label="Recipient IBAN" placeholder="DE12 3456 7890 1234 5600" value={iban} onChange={(e) => setIban(e.target.value)} />
         <Input
-          label="Amount (EUR)"
+          label="Amount (USD)"
           type="number"
           min="0.01"
           step="0.01"
@@ -90,11 +91,11 @@ export function SendMoneyModal({
 
         {error && <p className="text-sm font-medium text-red-600">{error}</p>}
 
-        <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
+          <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" loading={submitting}>
+          <Button type="submit" className="w-full sm:w-auto" loading={submitting}>
             <Send className="size-4" /> Send transfer
           </Button>
         </div>

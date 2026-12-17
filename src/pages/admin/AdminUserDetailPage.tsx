@@ -133,7 +133,7 @@ export function AdminUserDetailPage() {
               <>
                 <AccountCard account={account} />
                 <div className="flex justify-end">
-                  <Button variant="outline" size="sm" onClick={() => setBalanceOpen(true)}>
+                  <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setBalanceOpen(true)}>
                     <Landmark className="size-4" /> Adjust balance
                   </Button>
                 </div>
@@ -187,53 +187,92 @@ export function AdminUserDetailPage() {
               {userTransactions.length === 0 ? (
                 <EmptyState title="No transactions" description="Add the first transaction for this user." />
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-100 text-left text-xs font-medium uppercase tracking-wide text-slate-400">
-                        <th className="py-2.5 pr-4">Description</th>
-                        <th className="py-2.5 pr-4">Type</th>
-                        <th className="py-2.5 pr-4">Date</th>
-                        <th className="py-2.5 pr-4">Status</th>
-                        <th className="py-2.5 pr-4 text-right">Amount</th>
-                        <th className="py-2.5 pl-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {userTransactions.map((tx) => (
-                        <tr key={tx.id} className="hover:bg-slate-50/70">
-                          <td className="max-w-[220px] truncate py-3 pr-4 font-medium text-slate-700">{tx.description}</td>
-                          <td className="py-3 pr-4 text-slate-500">{transactionMeta[tx.type].label}</td>
-                          <td className="py-3 pr-4 text-slate-500">{formatDate(tx.transaction_date)}</td>
-                          <td className="py-3 pr-4">
+                <>
+                  <div className="divide-y divide-slate-100 md:hidden">
+                    {userTransactions.map((tx) => (
+                      <div key={tx.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-slate-800">{tx.description}</p>
+                            <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-400">
+                              <span>{transactionMeta[tx.type].label}</span>
+                              <span aria-hidden>·</span>
+                              <span>{formatDate(tx.transaction_date)}</span>
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 flex-col items-end gap-1">
+                            <span className={cn("text-sm font-semibold tabular-nums", tx.amount >= 0 ? "text-accent-700" : "text-slate-800")}>
+                              {formatSignedCurrency(tx.amount, account.currency)}
+                            </span>
                             <StatusBadge status={tx.status} />
-                          </td>
-                          <td className={cn("py-3 pr-4 text-right font-semibold tabular-nums", tx.amount >= 0 ? "text-accent-700" : "text-slate-800")}>
-                            {formatSignedCurrency(tx.amount, account.currency)}
-                          </td>
-                          <td className="py-3 pl-4">
-                            <div className="flex items-center justify-end gap-1">
-                              <button
-                                onClick={() => setTxModal({ open: true, transaction: tx })}
-                                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand-600"
-                                title="Edit"
-                              >
-                                <Pencil className="size-4" />
-                              </button>
-                              <button
-                                onClick={() => setDeleteTarget(tx)}
-                                className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                                title="Delete"
-                              >
-                                <Trash2 className="size-4" />
-                              </button>
-                            </div>
-                          </td>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => setTxModal({ open: true, transaction: tx })}
+                            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-brand-600"
+                          >
+                            <Pencil className="size-3.5" /> Edit
+                          </button>
+                          <button
+                            onClick={() => setDeleteTarget(tx)}
+                            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="size-3.5" /> Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="hidden overflow-x-auto md:block">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-100 text-left text-xs font-medium uppercase tracking-wide text-slate-400">
+                          <th className="py-2.5 pr-4">Description</th>
+                          <th className="py-2.5 pr-4">Type</th>
+                          <th className="py-2.5 pr-4">Date</th>
+                          <th className="py-2.5 pr-4">Status</th>
+                          <th className="py-2.5 pr-4 text-right">Amount</th>
+                          <th className="py-2.5 pl-4 text-right">Actions</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {userTransactions.map((tx) => (
+                          <tr key={tx.id} className="hover:bg-slate-50/70">
+                            <td className="max-w-[220px] truncate py-3 pr-4 font-medium text-slate-700">{tx.description}</td>
+                            <td className="py-3 pr-4 text-slate-500">{transactionMeta[tx.type].label}</td>
+                            <td className="py-3 pr-4 text-slate-500">{formatDate(tx.transaction_date)}</td>
+                            <td className="py-3 pr-4">
+                              <StatusBadge status={tx.status} />
+                            </td>
+                            <td className={cn("py-3 pr-4 text-right font-semibold tabular-nums", tx.amount >= 0 ? "text-accent-700" : "text-slate-800")}>
+                              {formatSignedCurrency(tx.amount, account.currency)}
+                            </td>
+                            <td className="py-3 pl-4">
+                              <div className="flex items-center justify-end gap-1">
+                                <button
+                                  onClick={() => setTxModal({ open: true, transaction: tx })}
+                                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand-600"
+                                  title="Edit"
+                                >
+                                  <Pencil className="size-4" />
+                                </button>
+                                <button
+                                  onClick={() => setDeleteTarget(tx)}
+                                  className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                  title="Delete"
+                                >
+                                  <Trash2 className="size-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </CardBody>
           </Card>

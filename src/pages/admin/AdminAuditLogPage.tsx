@@ -8,7 +8,7 @@ import { Input, Select } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LineSkeleton } from "@/components/ui/Spinner";
-import { formatDateTime } from "@/lib/utils";
+import { formatCurrency, formatDateTime } from "@/lib/utils";
 
 const ACTION_LABELS: Record<string, { label: string; tone: "green" | "blue" | "amber" | "red" | "slate" }> = {
   balance_update: { label: "Balance updated", tone: "green" },
@@ -78,9 +78,9 @@ export function AdminAuditLogPage() {
               {filtered.map((log) => {
                 const meta = ACTION_LABELS[log.action] ?? { label: log.action, tone: "slate" as const };
                 return (
-                  <div key={log.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
+                  <div key={log.id} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3.5 sm:gap-3 sm:px-5 sm:py-4">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Badge tone={meta.tone}>{meta.label}</Badge>
                         {log.target_label && <span className="truncate text-sm font-medium text-slate-700">{log.target_label}</span>}
                       </div>
@@ -107,8 +107,8 @@ function ValueDiff({ previous, next }: { previous: Record<string, unknown> | nul
   if (prevBalance === undefined || nextBalance === undefined) return null;
   return (
     <p className="mt-1 text-xs text-slate-500">
-      €{prevBalance.toFixed(2)} <span className="text-slate-300">→</span>{" "}
-      <span className="font-semibold text-navy-900">€{nextBalance.toFixed(2)}</span>
+      {formatCurrency(prevBalance)} <span className="text-slate-300">→</span>{" "}
+      <span className="font-semibold text-navy-900">{formatCurrency(nextBalance)}</span>
     </p>
   );
 }

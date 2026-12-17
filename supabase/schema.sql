@@ -36,7 +36,7 @@ create table if not exists public.demo_accounts (
   user_id uuid not null references public.profiles (id) on delete cascade,
   iban text not null unique,
   account_name text not null default 'Demo Current Account',
-  currency text not null default 'EUR',
+  currency text not null default 'USD',
   balance numeric(14, 2) not null default 0,
   available_balance numeric(14, 2) not null default 0,
   created_at timestamptz not null default now(),

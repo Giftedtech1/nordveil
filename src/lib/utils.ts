@@ -4,8 +4,8 @@ export function cn(...inputs: ClassValue[]) {
   return clsx(inputs);
 }
 
-export function formatCurrency(amount: number, currency = "EUR") {
-  return new Intl.NumberFormat("en-IE", {
+export function formatCurrency(amount: number, currency = "USD") {
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
     minimumFractionDigits: 2,
@@ -13,13 +13,13 @@ export function formatCurrency(amount: number, currency = "EUR") {
   }).format(amount);
 }
 
-export function formatSignedCurrency(amount: number, currency = "EUR") {
+export function formatSignedCurrency(amount: number, currency = "USD") {
   const formatted = formatCurrency(Math.abs(amount), currency);
   return amount < 0 ? `-${formatted}` : `+${formatted}`;
 }
 
 export function formatDate(iso: string) {
-  return new Intl.DateTimeFormat("en-IE", {
+  return new Intl.DateTimeFormat("en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -27,7 +27,7 @@ export function formatDate(iso: string) {
 }
 
 export function formatDateTime(iso: string) {
-  return new Intl.DateTimeFormat("en-IE", {
+  return new Intl.DateTimeFormat("en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",

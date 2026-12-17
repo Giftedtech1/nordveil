@@ -83,9 +83,9 @@ export function AdminTransactionsPage() {
   return (
     <AppShell navItems={adminNav} title="All transactions">
       <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-500">Every transaction across all users.</p>
-          <Button onClick={() => setFormState({ open: true, transaction: null })} disabled={accounts.length === 0}>
+          <Button className="w-full sm:w-auto" onClick={() => setFormState({ open: true, transaction: null })} disabled={accounts.length === 0}>
             <Plus className="size-4" /> Add transaction
           </Button>
         </div>
@@ -132,58 +132,101 @@ export function AdminTransactionsPage() {
           )}
 
           {!loading && filtered.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-slate-100 text-left text-xs font-medium uppercase tracking-wide text-slate-400">
-                    <th className="px-5 py-3">User</th>
-                    <th className="px-5 py-3">Description</th>
-                    <th className="px-5 py-3">Type</th>
-                    <th className="px-5 py-3">Date</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3 text-right">Amount</th>
-                    <th className="px-5 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filtered.map((tx) => (
-                    <tr key={tx.id} className="hover:bg-slate-50/70">
-                      <td className="px-5 py-3.5">
-                        <p className="font-medium text-slate-700">{tx.demo_accounts?.profiles?.full_name ?? "—"}</p>
-                        <p className="font-mono text-xs text-slate-400">{tx.demo_accounts?.iban}</p>
-                      </td>
-                      <td className="max-w-[220px] truncate px-5 py-3.5 text-slate-600">{tx.description}</td>
-                      <td className="px-5 py-3.5 text-slate-500">{transactionMeta[tx.type].label}</td>
-                      <td className="px-5 py-3.5 text-slate-500">{formatDate(tx.transaction_date)}</td>
-                      <td className="px-5 py-3.5">
+            <>
+              <div className="divide-y divide-slate-100 md:hidden">
+                {filtered.map((tx) => (
+                  <div key={tx.id} className="space-y-2.5 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-slate-800">{tx.description}</p>
+                        <p className="truncate text-xs text-slate-500">{tx.demo_accounts?.profiles?.full_name ?? "—"}</p>
+                        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-400">
+                          <span>{transactionMeta[tx.type].label}</span>
+                          <span aria-hidden>·</span>
+                          <span>{formatDate(tx.transaction_date)}</span>
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <span className={cn("text-sm font-semibold tabular-nums", tx.amount >= 0 ? "text-accent-700" : "text-slate-800")}>
+                          {formatSignedCurrency(tx.amount)}
+                        </span>
                         <StatusBadge status={tx.status} />
-                      </td>
-                      <td className={cn("px-5 py-3.5 text-right font-semibold tabular-nums", tx.amount >= 0 ? "text-accent-700" : "text-slate-800")}>
-                        {formatSignedCurrency(tx.amount)}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => setFormState({ open: true, transaction: tx })}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand-600"
-                            title="Edit"
-                          >
-                            <Pencil className="size-4" />
-                          </button>
-                          <button
-                            onClick={() => setDeleteTarget(tx)}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                            title="Delete"
-                          >
-                            <Trash2 className="size-4" />
-                          </button>
-                        </div>
-                      </td>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                      <span className="truncate font-mono text-[11px] text-slate-400">{tx.demo_accounts?.iban}</span>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          onClick={() => setFormState({ open: true, transaction: tx })}
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-brand-600"
+                        >
+                          <Pencil className="size-3.5" /> Edit
+                        </button>
+                        <button
+                          onClick={() => setDeleteTarget(tx)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 className="size-3.5" /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-100 text-left text-xs font-medium uppercase tracking-wide text-slate-400">
+                      <th className="px-5 py-3">User</th>
+                      <th className="px-5 py-3">Description</th>
+                      <th className="px-5 py-3">Type</th>
+                      <th className="px-5 py-3">Date</th>
+                      <th className="px-5 py-3">Status</th>
+                      <th className="px-5 py-3 text-right">Amount</th>
+                      <th className="px-5 py-3 text-right">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filtered.map((tx) => (
+                      <tr key={tx.id} className="hover:bg-slate-50/70">
+                        <td className="px-5 py-3.5">
+                          <p className="font-medium text-slate-700">{tx.demo_accounts?.profiles?.full_name ?? "—"}</p>
+                          <p className="font-mono text-xs text-slate-400">{tx.demo_accounts?.iban}</p>
+                        </td>
+                        <td className="max-w-[220px] truncate px-5 py-3.5 text-slate-600">{tx.description}</td>
+                        <td className="px-5 py-3.5 text-slate-500">{transactionMeta[tx.type].label}</td>
+                        <td className="px-5 py-3.5 text-slate-500">{formatDate(tx.transaction_date)}</td>
+                        <td className="px-5 py-3.5">
+                          <StatusBadge status={tx.status} />
+                        </td>
+                        <td className={cn("px-5 py-3.5 text-right font-semibold tabular-nums", tx.amount >= 0 ? "text-accent-700" : "text-slate-800")}>
+                          {formatSignedCurrency(tx.amount)}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center justify-end gap-1">
+                            <button
+                              onClick={() => setFormState({ open: true, transaction: tx })}
+                              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand-600"
+                              title="Edit"
+                            >
+                              <Pencil className="size-4" />
+                            </button>
+                            <button
+                              onClick={() => setDeleteTarget(tx)}
+                              className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                              title="Delete"
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </Card>
       </div>

@@ -32,7 +32,7 @@ function FieldChrome({
 }
 
 const fieldBase =
-  "w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500";
+  "w-full rounded-xl border bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 sm:text-sm";
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & FieldWrapperProps;
 

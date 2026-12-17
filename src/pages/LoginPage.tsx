@@ -66,7 +66,7 @@ export function LoginPage() {
           <p className="relative text-xs text-navy-400">© {new Date().getFullYear()} Nordveil.</p>
         </div>
 
-        <div className="flex items-center justify-center bg-slate-50 px-6 py-12">
+        <div className="flex items-center justify-center bg-slate-50 px-4 py-8 sm:px-6 sm:py-12">
           <div className="w-full max-w-sm">
             <div className="mb-8 lg:hidden">
               <div className="flex items-center gap-2.5">

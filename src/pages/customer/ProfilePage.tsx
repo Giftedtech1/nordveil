@@ -77,7 +77,7 @@ export function ProfilePage() {
 
               <div>
                 <p className="mb-2 text-sm font-medium text-slate-700">Avatar color</p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {AVATAR_COLORS.map((c) => (
                     <button
                       key={c}
@@ -92,7 +92,7 @@ export function ProfilePage() {
               </div>
 
               <div className="flex justify-end pt-2">
-                <Button type="submit" loading={saving}>
+                <Button type="submit" className="w-full sm:w-auto" loading={saving}>
                   <Save className="size-4" /> Save changes
                 </Button>
               </div>

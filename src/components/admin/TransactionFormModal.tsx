@@ -164,7 +164,7 @@ export function TransactionFormModal({
             <option value="failed">Failed</option>
           </Select>
           <Input
-            label="Amount (EUR)"
+            label="Amount (USD)"
             type="number"
             step="0.01"
             required
@@ -186,11 +186,11 @@ export function TransactionFormModal({
 
         {error && <p className="text-sm font-medium text-red-600">{error}</p>}
 
-        <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
+          <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" loading={submitting}>
+          <Button type="submit" className="w-full sm:w-auto" loading={submitting}>
             {isEdit ? <Save className="size-4" /> : <Plus className="size-4" />}
             {isEdit ? "Save changes" : "Create transaction"}
           </Button>

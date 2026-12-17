@@ -25,7 +25,7 @@ export function NotificationsPage() {
   return (
     <AppShell navItems={nav} title="Notifications">
       <Card>
-        <div className="flex items-center justify-between gap-4 p-5 pb-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 pb-0 sm:p-5 sm:pb-0">
           <p className="text-sm text-slate-500">{unreadCount > 0 ? `${unreadCount} unread` : "You're all caught up"}</p>
           {unreadCount > 0 && (
             <Button variant="outline" size="sm" onClick={() => markAllAsRead()}>

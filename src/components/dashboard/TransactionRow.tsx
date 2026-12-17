@@ -3,7 +3,7 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { transactionMeta } from "./transactionMeta";
 import type { DemoTransaction } from "@/types/database";
 
-export function TransactionRow({ tx, currency = "EUR" }: { tx: DemoTransaction; currency?: string }) {
+export function TransactionRow({ tx, currency = "USD" }: { tx: DemoTransaction; currency?: string }) {
   const meta = transactionMeta[tx.type];
   const Icon = meta.icon;
   const positive = tx.amount >= 0;
@@ -15,14 +15,14 @@ export function TransactionRow({ tx, currency = "EUR" }: { tx: DemoTransaction; 
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-slate-800">{tx.description}</p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400">
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-400">
           <span>{meta.label}</span>
           <span aria-hidden>·</span>
           <span>{formatDate(tx.transaction_date)}</span>
           {tx.counterparty && (
             <>
               <span aria-hidden>·</span>
-              <span className="truncate">{tx.counterparty}</span>
+              <span className="max-w-full truncate">{tx.counterparty}</span>
             </>
           )}
         </p>

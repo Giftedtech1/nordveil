@@ -9,3 +9,6 @@ dist-ssr
 *.log
 .oxlintrc.json.bak
 supabase/.temp
+
+.vercel
+.env*

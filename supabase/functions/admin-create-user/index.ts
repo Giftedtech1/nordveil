@@ -98,6 +98,7 @@ Deno.serve(async (req) => {
         .insert({
           user_id: created.user.id,
           iban: randomIban(),
+          currency: "USD",
           balance: initial_balance ?? 1000,
           available_balance: initial_balance ?? 1000,
         })
